@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitSync - Your Fitness Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .mobile-frame {
+            width: 375px;
+            height: 812px;
+            background: #fff;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            border: 8px solid #1a1a1a;
+        }
+        
+        .app-container {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .app-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .page {
+            display: none;
+            min-height: 100%;
+            padding-bottom: 80px;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .gradient-bg-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .gradient-bg-4 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:active {
+            transform: scale(0.98);
+        }
+        
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 20px;
+            color: #999;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        
+        .nav-item.active {
+            color: #667eea;
+        }
+        
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            color: #000;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .exercise-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .macro-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <div class="app-container">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard">
+                <div class="gradient-bg text-white p-6 pb-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold">FitSync</h1>
+                            <p class="text-white/80 text-sm mt-1">Welcome back!</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center cursor-pointer" onclick="showPage('profile')">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="px-6 -mt-4">
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Today's Overview</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="stat-card">
+                                <div class="text-2xl font-bold text-black" id="calories-burned">0</div>
+                                <div class="text-sm text-gray-600 mt-1">Calories</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="text-2xl font-bold text-black" id="workouts-today">0</div>
+                                <div class="text-sm text-gray-600 mt-1">Workouts</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-black">Nutrition Goals</h2>
+                            <span class="text-sm text-gray-600" id="calorie-goal">0 cal</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="calorie-progress" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mt-4">
+                            <div class="text-center">
+                                <div class="macro-circle gradient-bg-2 mx-auto mb-2" id="protein-circle">
+                                    <span>0g</span>
+                                </div>
+                                <div class="text-xs text-gray-600">Protein</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="macro-circle gradient-bg-3 mx-auto mb-2" id="carbs-circle">
+                                    <span>0g</span>
+                                </div>
+                                <div class="text-xs text-gray-600">Carbs</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="macro-circle gradient-bg-4 mx-auto mb-2" id="fats-circle">
+                                    <span>0g</span>
+                                </div>
+                                <div class="text-xs text-gray-600">Fats</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-black">Weight Progress</h2>
+                            <span class="text-sm text-gray-600" id="current-weight">-- kg</span>
+                        </div>
+                        <div class="h-32 flex items-end justify-between" id="weight-chart">
+                            <div class="flex-1 mx-1">
+                                <div class="bg-gradient-to-t from-purple-500 to-purple-300 rounded-t" style="height: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Workout Logger Page -->
+            <div class="page" id="workouts">
+                <div class="gradient-bg-2 text-white p-6 pb-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h1 class="text-2xl font-bold">Workouts</h1>
+                        <button class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center" onclick="showAddWorkout()">
+                            <i class="fas fa-plus text-white"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="px-6 -mt-4">
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Today's Workouts</h2>
+                        <div id="workout-list">
+                            <p class="text-gray-500 text-center py-8">No workouts logged today</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Quick Add Exercise</h2>
+                        <input type="text" class="input-field mb-3" id="exercise-name" placeholder="Exercise name">
+                        <div class="grid grid-cols-3 gap-3 mb-3">
+                            <input type="number" class="input-field" id="exercise-sets" placeholder="Sets">
+                            <input type="number" class="input-field" id="exercise-reps" placeholder="Reps">
+                            <input type="number" class="input-field" id="exercise-weight" placeholder="Weight (kg)">
+                        </div>
+                        <button class="btn-primary w-full" onclick="addExercise()">
+                            <i class="fas fa-plus mr-2"></i>Add Exercise
+                        </button>
+                    </div>
+                    
+                    <div class="card" id="exercise-log" style="display: none;">
+                        <h2 class="text-lg font-bold mb-4 text-black">Exercise Log</h2>
+                        <div id="exercise-list"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Nutrition Planner Page -->
+            <div class="page" id="nutrition">
+                <div class="gradient-bg-3 text-white p-6 pb-8">
+                    <h1 class="text-2xl font-bold mb-2">Nutrition</h1>
+                    <p class="text-white/80 text-sm">Smart meal planning</p>
+                </div>
+                
+                <div class="px-6 -mt-4">
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Daily Targets</h2>
+                        <div class="mb-4">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm font-semibold text-black">Calories</span>
+                                <span class="text-sm text-gray-600"><span id="calories-consumed">0</span> / <span id="calories-target">2000</span></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill gradient-bg-3" id="calories-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 mt-4">
+                            <div>
+                                <div class="text-xs text-gray-600 mb-1">Protein</div>
+                                <div class="text-lg font-bold text-black"><span id="protein-consumed">0</span>g</div>
+                                <div class="text-xs text-gray-500">Goal: <span id="protein-target">150</span>g</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-600 mb-1">Carbs</div>
+                                <div class="text-lg font-bold text-black"><span id="carbs-consumed">0</span>g</div>
+                                <div class="text-xs text-gray-500">Goal: <span id="carbs-target">250</span>g</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-600 mb-1">Fats</div>
+                                <div class="text-lg font-bold text-black"><span id="fats-consumed">0</span>g</div>
+                                <div class="text-xs text-gray-500">Goal: <span id="fats-target">65</span>g</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Meals Today</h2>
+                        <div id="meals-list">
+                            <p class="text-gray-500 text-center py-8">No meals logged</p>
+                        </div>
+                        <button class="btn-primary w-full mt-4" onclick="showAddMeal()">
+                            <i class="fas fa-plus mr-2"></i>Add Meal
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Nutrition Settings</h2>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Weight Goal</label>
+                            <select class="input-field" id="weight-goal" onchange="updateNutritionPlan()">
+                                <option value="lose">Lose Weight</option>
+                                <option value="maintain" selected>Maintain Weight</option>
+                                <option value="gain">Gain Weight</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Time Period (weeks)</label>
+                            <input type="number" class="input-field" id="goal-weeks" value="4" min="1" max="52" onchange="updateNutritionPlan()">
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            <p>Your nutrition plan adjusts automatically based on your workouts, current stats, and weight goals.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Page -->
+            <div class="page" id="progress">
+                <div class="gradient-bg-4 text-white p-6 pb-8">
+                    <h1 class="text-2xl font-bold mb-2">Progress</h1>
+                    <p class="text-white/80 text-sm">Track your journey</p>
+                </div>
+                
+                <div class="px-6 -mt-4">
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Weight Tracking</h2>
+                        <div class="mb-4">
+                            <input type="number" class="input-field mb-3" id="new-weight" placeholder="Enter weight (kg)" step="0.1">
+                            <button class="btn-primary w-full" onclick="addWeightEntry()">
+                                <i class="fas fa-save mr-2"></i>Log Weight
+                            </button>
+                        </div>
+                        <div class="h-48 bg-gray-50 rounded-lg p-4" id="weight-graph">
+                            <div class="text-center text-gray-400 py-16">Weight chart will appear here</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Weekly Stats</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="stat-card">
+                                <div class="text-2xl font-bold text-black" id="weekly-workouts">0</div>
+                                <div class="text-sm text-gray-600 mt-1">Workouts</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="text-2xl font-bold text-black" id="weekly-calories">0</div>
+                                <div class="text-sm text-gray-600 mt-1">Calories Burned</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Goals Page -->
+            <div class="page" id="goals">
+                <div class="gradient-bg text-white p-6 pb-8">
+                    <h1 class="text-2xl font-bold mb-2">Training Goals</h1>
+                    <p class="text-white/80 text-sm">Personalized programs</p>
+                </div>
+                
+                <div class="px-6 -mt-4">
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Create New Goal</h2>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Goal Type</label>
+                            <select class="input-field" id="goal-type">
+                                <option value="strength">Build Strength</option>
+                                <option value="cardio">Improve Cardio</option>
+                                <option value="weight-loss">Weight Loss</option>
+                                <option value="muscle-gain">Muscle Gain</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Duration (weeks)</label>
+                            <input type="number" class="input-field" id="program-weeks" value="4" min="1" max="12">
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Days per Week</label>
+                            <input type="number" class="input-field" id="program-days" value="3" min="2" max="6">
+                        </div>
+                        <button class="btn-primary w-full" onclick="generateProgram()">
+                            <i class="fas fa-magic mr-2"></i>Generate Program
+                        </button>
+                    </div>
+                    
+                    <div class="card" id="program-card" style="display: none;">
+                        <h2 class="text-lg font-bold mb-4 text-black">Your Program</h2>
+                        <div id="program-content"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Active Goals</h2>
+                        <div id="active-goals">
+                            <p class="text-gray-500 text-center py-8">No active goals</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile/Settings Page -->
+            <div class="page" id="profile">
+                <div class="gradient-bg text-white p-6 pb-8">
+                    <h1 class="text-2xl font-bold mb-2">Profile</h1>
+                    <p class="text-white/80 text-sm">Manage your settings</p>
+                </div>
+                
+                <div class="px-6 -mt-4">
+                    <div class="card">
+                        <h2 class="text-lg font-bold mb-4 text-black">Personal Stats</h2>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Age</label>
+                            <input type="number" class="input-field" id="user-age" placeholder="Age" onchange="updateUserStats()">
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Height (cm)</label>
+                            <input type="number" class="input-field" id="user-height" placeholder="Height" onchange="updateUserStats()">
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Current Weight (kg)</label>
+                            <input type="number" class="input-field" id="user-weight" placeholder="Weight" step="0.1" onchange="updateUserStats()">
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Activity Level</label>
+                            <select class="input-field" id="activity-level" onchange="updateUserStats()">
+                                <option value="1.2">Sedentary</option>
+                                <option value="1.375" selected>Lightly Active</option>
+                                <option value="1.55">Moderately Active</option>
+                                <option value="1.725">Very Active</option>
+                                <option value="1.9">Extremely Active</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-sm font-semibold text-black block mb-2">Gender</label>
+                            <select class="input-field" id="user-gender" onchange="updateUserStats()">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Bar -->
+        <div class="nav-bar">
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="showPage('workouts')">
+                <i class="fas fa-dumbbell"></i>
+                <span>Workouts</span>
+            </div>
+            <div class="nav-item" onclick="showPage('nutrition')">
+                <i class="fas fa-apple-alt"></i>
+                <span>Nutrition</span>
+            </div>
+            <div class="nav-item" onclick="showPage('progress')">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </div>
+            <div class="nav-item" onclick="showPage('goals')">
+                <i class="fas fa-bullseye"></i>
+                <span>Goals</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Meal Modal -->
+    <div class="modal-overlay" id="add-meal-modal" onclick="if(event.target === this) closeAddMeal()">
+        <div class="card" style="width: 90%; max-width: 350px; margin: auto;" onclick="event.stopPropagation()">
+            <h2 class="text-lg font-bold mb-4 text-black">Add Meal</h2>
+            <input type="text" class="input-field mb-3" id="meal-name" placeholder="Meal name">
+            <input type="number" class="input-field mb-3" id="meal-calories" placeholder="Calories">
+            <div class="grid grid-cols-3 gap-3 mb-4">
+                <input type="number" class="input-field" id="meal-protein" placeholder="Protein (g)">
+                <input type="number" class="input-field" id="meal-carbs" placeholder="Carbs (g)">
+                <input type="number" class="input-field" id="meal-fats" placeholder="Fats (g)">
+            </div>
+            <div class="flex gap-3">
+                <button class="btn-primary flex-1" onclick="addMeal()">Add</button>
+                <button class="flex-1 px-4 py-3 bg-gray-200 rounded-lg font-semibold text-black" onclick="closeAddMeal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // App State
+        let appState = {
+            user: {
+                age: 30,
+                height: 175,
+                weight: 70,
+                gender: 'male',
+                activityLevel: 1.375
+            },
+            workouts: [],
+            exercises: [],
+            meals: [],
+            weightEntries: [],
+            goals: [],
+            currentProgram: null
+        };
+        
+        // Load state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('fitsync-state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                } catch (e) {
+                    console.error('Error loading state:', e);
+                }
+            }
+            updateAllDisplays();
+        }
+        
+        // Save state to localStorage
+        function saveState() {
+            try {
+                localStorage.setItem('fitsync-state', JSON.stringify(appState));
+            } catch (e) {
+                console.error('Error saving state:', e);
+            }
+        }
+        
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update active nav item
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach((item, index) => {
+                const pages = ['dashboard', 'workouts', 'nutrition', 'progress', 'goals'];
+                if (pages[index] === pageId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            updateAllDisplays();
+        }
+        
+        // Calculate BMR (Basal Metabolic Rate) using Mifflin-St Jeor Equation
+        function calculateBMR() {
+            const { age, height, weight, gender } = appState.user;
+            if (!age || !height || !weight) return 2000; // Default
+            
+            if (gender === 'male') {
+                return 10 * weight + 6.25 * height - 5 * age + 5;
+            } else {
+                return 10 * weight + 6.25 * height - 5 * age - 161;
+            }
+        }
+        
+        // Calculate TDEE (Total Daily Energy Expenditure)
+        function calculateTDEE() {
+            const bmr = calculateBMR();
+            return bmr * appState.user.activityLevel;
+        }
+        
+        // Calculate calories burned from workouts today
+        function getWorkoutCalories() {
+            const today = new Date().toDateString();
+            const todayWorkouts = appState.workouts.filter(w => new Date(w.date).toDateString() === today);
+            return todayWorkouts.reduce((sum, w) => sum + (w.calories || 0), 0);
+        }
+        
+        // Calculate dynamic nutrition targets based on weight goal, workouts, and user stats
+        function calculateNutritionTargets() {
+            const tdee = calculateTDEE();
+            const workoutCalories = getWorkoutCalories();
+            const totalCalories = tdee + workoutCalories;
+            
+            const weightGoal = document.getElementById('weight-goal')?.value || 'maintain';
+            const goalWeeks = parseInt(document.getElementById('goal-weeks')?.value || 4);
+            const currentWeight = appState.user.weight || 70;
+            
+            let targetCalories = totalCalories;
+            let weightChangePerWeek = 0;
+            
+            // Calculate target calories based on weight goal and time period
+            if (weightGoal === 'lose') {
+                // Safe weight loss: 0.5-1kg per week (deficit of 500-1000 cal/day)
+                // Adjust based on time period - more aggressive for shorter periods
+                const maxWeeklyLoss = Math.min(1, currentWeight * 0.02); // Max 2% body weight per week
+                const weeklyDeficit = maxWeeklyLoss * 7700; // 1kg fat = 7700 calories
+                const dailyDeficit = weeklyDeficit / 7;
+                targetCalories = Math.max(1200, totalCalories - dailyDeficit);
+                weightChangePerWeek = maxWeeklyLoss;
+            } else if (weightGoal === 'gain') {
+                // Safe weight gain: 0.25-0.5kg per week (surplus of 250-500 cal/day)
+                weightChangePerWeek = 0.5;
+                const weeklySurplus = weightChangePerWeek * 7700;
+                const dailySurplus = weeklySurplus / 7;
+                targetCalories = totalCalories + dailySurplus;
+            } else {
+                // Maintenance
+                targetCalories = totalCalories;
+                weightChangePerWeek = 0;
+            }
+            
+            // Ensure minimum calories for health
+            targetCalories = Math.max(1200, targetCalories);
+            
+            // Calculate macros - adjust ratios based on goal and workout intensity
+            let proteinRatio, carbsRatio, fatsRatio;
+            
+            // Higher protein if losing weight or doing strength training
+            const hasStrengthWorkouts = appState.workouts.some(w => {
+                const today = new Date().toDateString();
+                return new Date(w.date).toDateString() === today && 
+                       (w.name.toLowerCase().includes('weight') || 
+                        w.name.toLowerCase().includes('strength') ||
+                        w.name.toLowerCase().includes('lift'));
+            });
+            
+            if (weightGoal === 'lose') {
+                // Higher protein for weight loss (preserves muscle)
+                proteinRatio = 0.35;
+                carbsRatio = 0.35;
+                fatsRatio = 0.30;
+            } else if (weightGoal === 'gain') {
+                // Higher carbs for muscle gain
+                proteinRatio = 0.30;
+                carbsRatio = 0.45;
+                fatsRatio = 0.25;
+            } else {
+                // Balanced for maintenance
+                proteinRatio = hasStrengthWorkouts ? 0.32 : 0.30;
+                carbsRatio = hasStrengthWorkouts ? 0.38 : 0.40;
+                fatsRatio = 0.30;
+            }
+            
+            // Calculate macro grams
+            const protein = Math.round((targetCalories * proteinRatio) / 4); // 4 cal per gram
+            const carbs = Math.round((targetCalories * carbsRatio) / 4);
+            const fats = Math.round((targetCalories * fatsRatio) / 9); // 9 cal per gram
+            
+            return {
+                calories: Math.round(targetCalories),
+                protein,
+                carbs,
+                fats,
+                weightChangePerWeek: weightChangePerWeek.toFixed(2),
+                tdee: Math.round(tdee),
+                workoutCalories: workoutCalories
+            };
+        }
+        
+        // Update nutrition plan
+        function updateNutritionPlan() {
+            const targets = calculateNutritionTargets();
+            
+            document.getElementById('calories-target').textContent = targets.calories;
+            document.getElementById('protein-target').textContent = targets.protein;
+            document.getElementById('carbs-target').textContent = targets.carbs;
+            document.getElementById('fats-target').textContent = targets.fats;
+            
+            updateNutritionDisplay();
+            saveState();
+        }
+        
+        // Update all displays
+        function updateAllDisplays() {
+            updateDashboard();
+            updateWorkouts();
+            updateNutritionDisplay();
+            updateProgress();
+            updateGoals();
+        }
+        
+        // Update dashboard
+        function updateDashboard() {
+            const workoutCalories = getWorkoutCalories();
+            const today = new Date().toDateString();
+            const todayWorkouts = appState.workouts.filter(w => 
+                new Date(w.date).toDateString() === today
+            );
+            
+            document.getElementById('calories-burned').textContent = workoutCalories;
+            document.getElementById('workouts-today').textContent = todayWorkouts.length;
+            
+            const targets = calculateNutritionTargets();
+            document.getElementById('calorie-goal').textContent = targets.calories + ' cal';
+            
+            const consumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.calories || 0) : sum;
+            }, 0);
+            
+            const progress = targets.calories > 0 ? Math.min(100, (consumed / targets.calories) * 100) : 0;
+            document.getElementById('calorie-progress').style.width = progress + '%';
+            
+            // Update macro circles
+            const proteinConsumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.protein || 0) : sum;
+            }, 0);
+            const carbsConsumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.carbs || 0) : sum;
+            }, 0);
+            const fatsConsumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.fats || 0) : sum;
+            }, 0);
+            
+            document.getElementById('protein-circle').innerHTML = `<span>${Math.round(proteinConsumed)}g</span>`;
+            document.getElementById('carbs-circle').innerHTML = `<span>${Math.round(carbsConsumed)}g</span>`;
+            document.getElementById('fats-circle').innerHTML = `<span>${Math.round(fatsConsumed)}g</span>`;
+            
+            // Update current weight
+            if (appState.weightEntries.length > 0) {
+                const latest = appState.weightEntries[appState.weightEntries.length - 1];
+                document.getElementById('current-weight').textContent = latest.weight + ' kg';
+            }
+        }
+        
+        // Update workouts display
+        function updateWorkouts() {
+            const today = new Date().toDateString();
+            const todayWorkouts = appState.workouts.filter(w => 
+                new Date(w.date).toDateString() === today
+            );
+            
+            const workoutList = document.getElementById('workout-list');
+            if (todayWorkouts.length === 0) {
+                workoutList.innerHTML = '<p class="text-gray-500 text-center py-8">No workouts logged today</p>';
+            } else {
+                workoutList.innerHTML = todayWorkouts.map(w => `
+                    <div class="exercise-item">
+                        <div>
+                            <div class="font-semibold text-black">${w.name}</div>
+                            <div class="text-sm text-gray-600">${w.calories || 0} calories</div>
+                        </div>
+                        <div class="text-sm text-gray-600">${new Date(w.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                    </div>
+                `).join('');
+            }
+            
+            const exerciseList = document.getElementById('exercise-list');
+            const todayExercises = appState.exercises.filter(e => 
+                new Date(e.date).toDateString() === today
+            );
+            
+            if (todayExercises.length > 0) {
+                document.getElementById('exercise-log').style.display = 'block';
+                exerciseList.innerHTML = todayExercises.map(e => `
+                    <div class="exercise-item">
+                        <div>
+                            <div class="font-semibold text-black">${e.name}</div>
+                            <div class="text-sm text-gray-600">${e.sets} sets × ${e.reps} reps @ ${e.weight}kg</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('exercise-log').style.display = 'none';
+            }
+        }
+        
+        // Update nutrition display
+        function updateNutritionDisplay() {
+            const targets = calculateNutritionTargets();
+            const today = new Date().toDateString();
+            
+            const consumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.calories || 0) : sum;
+            }, 0);
+            const proteinConsumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.protein || 0) : sum;
+            }, 0);
+            const carbsConsumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.carbs || 0) : sum;
+            }, 0);
+            const fatsConsumed = appState.meals.reduce((sum, m) => {
+                const mealDate = new Date(m.date).toDateString();
+                return mealDate === today ? sum + (m.fats || 0) : sum;
+            }, 0);
+            
+            document.getElementById('calories-consumed').textContent = Math.round(consumed);
+            document.getElementById('calories-target').textContent = targets.calories;
+            document.getElementById('protein-consumed').textContent = Math.round(proteinConsumed);
+            document.getElementById('protein-target').textContent = targets.protein;
+            document.getElementById('carbs-consumed').textContent = Math.round(carbsConsumed);
+            document.getElementById('carbs-target').textContent = targets.carbs;
+            document.getElementById('fats-consumed').textContent = Math.round(fatsConsumed);
+            document.getElementById('fats-target').textContent = targets.fats;
+            
+            const calProgress = targets.calories > 0 ? Math.min(100, (consumed / targets.calories) * 100) : 0;
+            document.getElementById('calories-bar').style.width = calProgress + '%';
+            
+            const mealsList = document.getElementById('meals-list');
+            const todayMeals = appState.meals.filter(m => 
+                new Date(m.date).toDateString() === today
+            );
+            
+            if (todayMeals.length === 0) {
+                mealsList.innerHTML = '<p class="text-gray-500 text-center py-8">No meals logged</p>';
+            } else {
+                mealsList.innerHTML = todayMeals.map(m => `
+                    <div class="exercise-item">
+                        <div>
+                            <div class="font-semibold text-black">${m.name}</div>
+                            <div class="text-sm text-gray-600">${m.calories} cal • P:${m.protein}g C:${m.carbs}g F:${m.fats}g</div>
+                        </div>
+                        <button onclick="removeMeal('${m.id}')" class="text-red-500">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Update progress display
+        function updateProgress() {
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            
+            const weeklyWorkouts = appState.workouts.filter(w => new Date(w.date) >= weekAgo);
+            const weeklyCalories = weeklyWorkouts.reduce((sum, w) => sum + (w.calories || 0), 0);
+            
+            document.getElementById('weekly-workouts').textContent = weeklyWorkouts.length;
+            document.getElementById('weekly-calories').textContent = weeklyCalories;
+            
+            // Simple weight chart
+            if (appState.weightEntries.length > 0) {
+                const graph = document.getElementById('weight-graph');
+                const recentEntries = appState.weightEntries.slice(-7);
+                const weights = recentEntries.map(e => e.weight);
+                const minWeight = Math.min(...weights);
+                const maxWeight = Math.max(...weights);
+                const range = maxWeight - minWeight || 1;
+                
+                graph.innerHTML = weights.map((w, i) => {
+                    const height = ((w - minWeight) / range) * 100;
+                    return `
+                        <div class="flex-1 mx-1 flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-green-500 to-green-300 rounded-t w-full" style="height: ${height}%"></div>
+                            <div class="text-xs text-gray-600 mt-2">${w.toFixed(1)}</div>
+                        </div>
+                    `;
+                }).join('');
+                graph.className = 'h-48 bg-gray-50 rounded-lg p-4 flex items-end justify-between';
+            }
+        }
+        
+        // Update goals display
+        function updateGoals() {
+            const activeGoalsDiv = document.getElementById('active-goals');
+            if (appState.goals.length === 0) {
+                activeGoalsDiv.innerHTML = '<p class="text-gray-500 text-center py-8">No active goals</p>';
+            } else {
+                activeGoalsDiv.innerHTML = appState.goals.map(g => `
+                    <div class="exercise-item">
+                        <div>
+                            <div class="font-semibold text-black">${g.name}</div>
+                            <div class="text-sm text-gray-600">${g.type} • ${g.weeks} weeks</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Add exercise
+        function addExercise() {
+            const name = document.getElementById('exercise-name').value.trim();
+            const sets = parseInt(document.getElementById('exercise-sets').value);
+            const reps = parseInt(document.getElementById('exercise-reps').value);
+            const weight = parseFloat(document.getElementById('exercise-weight').value);
+            
+            if (!name) {
+                alert('Please enter exercise name');
+                return;
+            }
+            
+            const exerciseId = Date.now().toString();
+            appState.exercises.push({
+                id: exerciseId,
+                name,
+                sets: sets || 0,
+                reps: reps || 0,
+                weight: weight || 0,
+                date: new Date().toISOString()
+            });
+            
+            // Estimate calories burned (rough calculation: MET value × weight × time)
+            // Assuming average 30 min workout, MET of 5-8 depending on intensity
+            const estimatedCalories = Math.round((sets || 1) * (reps || 10) * 0.3 * (weight || 1) * 0.1);
+            const minCalories = Math.round((sets || 1) * 5); // Minimum 5 cal per set
+            
+            appState.workouts.push({
+                id: Date.now().toString(),
+                name: name,
+                calories: Math.max(minCalories, estimatedCalories),
+                date: new Date().toISOString()
+            });
+            
+            document.getElementById('exercise-name').value = '';
+            document.getElementById('exercise-sets').value = '';
+            document.getElementById('exercise-reps').value = '';
+            document.getElementById('exercise-weight').value = '';
+            
+            updateAllDisplays();
+            updateNutritionPlan(); // Recalculate nutrition based on new workout
+            saveState();
+        }
+        
+        // Show add meal modal
+        function showAddMeal() {
+            document.getElementById('add-meal-modal').classList.add('show');
+        }
+        
+        // Close add meal modal
+        function closeAddMeal() {
+            document.getElementById('add-meal-modal').classList.remove('show');
+        }
+        
+        // Add meal
+        function addMeal() {
+            const name = document.getElementById('meal-name').value.trim();
+            const calories = parseInt(document.getElementById('meal-calories').value);
+            const protein = parseFloat(document.getElementById('meal-protein').value);
+            const carbs = parseFloat(document.getElementById('meal-carbs').value);
+            const fats = parseFloat(document.getElementById('meal-fats').value);
+            
+            if (!name || !calories) {
+                alert('Please enter meal name and calories');
+                return;
+            }
+            
+            appState.meals.push({
+                id: Date.now().toString(),
+                name,
+                calories: calories || 0,
+                protein: protein || 0,
+                carbs: carbs || 0,
+                fats: fats || 0,
+                date: new Date().toISOString()
+            });
+            
+            document.getElementById('meal-name').value = '';
+            document.getElementById('meal-calories').value = '';
+            document.getElementById('meal-protein').value = '';
+            document.getElementById('meal-carbs').value = '';
+            document.getElementById('meal-fats').value = '';
+            
+            closeAddMeal();
+            updateAllDisplays();
+            saveState();
+        }
+        
+        // Remove meal
+        function removeMeal(id) {
+            appState.meals = appState.meals.filter(m => m.id !== id);
+            updateAllDisplays();
+            saveState();
+        }
+        
+        // Add weight entry
+        function addWeightEntry() {
+            const weight = parseFloat(document.getElementById('new-weight').value);
+            if (!weight || weight <= 0) {
+                alert('Please enter a valid weight');
+                return;
+            }
+            
+            appState.weightEntries.push({
+                id: Date.now().toString(),
+                weight,
+                date: new Date().toISOString()
+            });
+            
+            appState.user.weight = weight;
+            
+            document.getElementById('new-weight').value = '';
+            document.getElementById('user-weight').value = weight;
+            
+            updateAllDisplays();
+            updateNutritionPlan(); // Recalculate nutrition based on new weight
+            saveState();
+        }
+        
+        // Generate training program
+        function generateProgram() {
+            const goalType = document.getElementById('goal-type').value;
+            const weeks = parseInt(document.getElementById('program-weeks').value);
+            const daysPerWeek = parseInt(document.getElementById('program-days').value);
+            
+            const programs = {
+                strength: {
+                    name: 'Strength Builder',
+                    exercises: ['Squats', 'Deadlifts', 'Bench Press', 'Overhead Press', 'Rows']
+                },
+                cardio: {
+                    name: 'Cardio Blast',
+                    exercises: ['Running', 'Cycling', 'HIIT', 'Rowing', 'Swimming']
+                },
+                'weight-loss': {
+                    name: 'Fat Burner',
+                    exercises: ['Circuit Training', 'HIIT', 'Cardio', 'Strength Training', 'Yoga']
+                },
+                'muscle-gain': {
+                    name: 'Muscle Builder',
+                    exercises: ['Chest & Triceps', 'Back & Biceps', 'Legs', 'Shoulders', 'Full Body']
+                }
+            };
+            
+            const program = programs[goalType];
+            const totalWorkouts = weeks * daysPerWeek;
+            
+            let programHTML = `
+                <div class="mb-4">
+                    <h3 class="font-bold text-black mb-2">${program.name} - ${weeks} weeks</h3>
+                    <p class="text-sm text-gray-600 mb-4">${daysPerWeek} days per week • ${totalWorkouts} total workouts</p>
+                </div>
+                <div class="space-y-3">
+            `;
+            
+            program.exercises.forEach((exercise, index) => {
+                programHTML += `
+                    <div class="exercise-item">
+                        <div>
+                            <div class="font-semibold text-black">Day ${index + 1}: ${exercise}</div>
+                            <div class="text-sm text-gray-600">Focus on form and progressive overload</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            programHTML += '</div>';
+            
+            document.getElementById('program-content').innerHTML = programHTML;
+            document.getElementById('program-card').style.display = 'block';
+            
+            appState.goals.push({
+                id: Date.now().toString(),
+                name: program.name,
+                type: goalType,
+                weeks: weeks,
+                daysPerWeek: daysPerWeek
+            });
+            
+            updateGoals();
+            saveState();
+        }
+        
+        // Update user stats
+        function updateUserStats() {
+            const age = parseInt(document.getElementById('user-age').value);
+            const height = parseInt(document.getElementById('user-height').value);
+            const weight = parseFloat(document.getElementById('user-weight').value);
+            const activityLevel = parseFloat(document.getElementById('activity-level').value);
+            const gender = document.getElementById('user-gender').value;
+            
+            if (age) appState.user.age = age;
+            if (height) appState.user.height = height;
+            if (weight) appState.user.weight = weight;
+            if (activityLevel) appState.user.activityLevel = activityLevel;
+            if (gender) appState.user.gender = gender;
+            
+            updateNutritionPlan();
+            updateAllDisplays();
+            saveState();
+        }
+        
+        // Show add workout (placeholder)
+        function showAddWorkout() {
+            // Scroll to exercise form
+            document.getElementById('exercise-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('exercise-name').focus();
+        }
+        
+        // Initialize app
+        loadState();
+        
+        // Load user stats into profile form on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('user-age').value = appState.user.age || '';
+            document.getElementById('user-height').value = appState.user.height || '';
+            document.getElementById('user-weight').value = appState.user.weight || '';
+            document.getElementById('activity-level').value = appState.user.activityLevel || 1.375;
+            document.getElementById('user-gender').value = appState.user.gender || 'male';
+            updateAllDisplays();
+            updateNutritionPlan();
+        });
+    </script>
+</body>
+</html>
